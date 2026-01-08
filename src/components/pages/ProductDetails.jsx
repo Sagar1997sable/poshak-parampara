@@ -2,143 +2,135 @@ import { useParams, useNavigate } from "react-router-dom";
 import { products } from "../../data/products";
 import { useState } from "react";
 import { useCart } from "../../context/CartContext";
-import { useOrders } from "../../context/OrderContext";
-import { openWhatsApp } from "../../utils/whatsapp";
 
 export default function ProductDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
   const product = products.find(p => String(p.id) === id);
-  const [qty, setQty] = useState(1);
-
-  const { addToCart } = useCart();
-  const { placeOrder } = useOrders();
 
   if (!product) {
     return (
       <section className="py-40 text-center">
-        <p className="text-xl">Product not found</p>
+        <h1 className="text-2xl">Product not found</h1>
+        <p>Looking for product with ID: {id}</p>
+        <p>Available products: {products.map(p => p.id).join(', ')}</p>
       </section>
     );
   }
 
-  const totalPrice = product.price * qty;
-
-  /* ================= BUY NOW ================= */
-  const handleBuyNow = () => {
-    const order = {
-      orderId: "ORD-" + Date.now(),
-      products: [
-        {
-          productId: product.id,
-          name: product.name,
-          price: product.price,
-          quantity: qty,
-        },
-      ],
-      totalAmount: totalPrice,
-      status: "Pending",
-      createdAt: new Date().toISOString(),
-    };
-
-    // Save order for dashboard
-    placeOrder(order);
-
-    // WhatsApp message
-    const message = `
-🛍️ *New Order – Poshak Parampara*
-
-📦 Product ID: ${product.id}
-📦 Product: ${product.name}
-🔢 Quantity: ${qty}
-💰 Price: ₹${totalPrice}
-
-👤 Customer Details:
-Name:
-Address:
-City:
-Pincode:
-
-Please confirm availability.
-    `;
-
-    openWhatsApp(message);
+  const handleAddToCart = () => {
+    addToCart(product, quantity);
+    navigate('/cart');
   };
 
-  /* ================= ADD TO CART ================= */
-  const handleAddToCart = () => {
-    addToCart(product, qty);
-    navigate("/cart");
+  const handleBuyNow = () => {
+    // For now, just add to cart and go to cart
+    addToCart(product, quantity);
+    navigate('/cart');
   };
 
   return (
-    <section className="py-28 bg-[#FBF7F2]">
-      <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-20 items-center">
+    <div className="bg-[#FBF7F2] min-h-screen py-28">
+      <div className="max-w-6xl mx-auto px-6">
+        {/* Breadcrumbs */}
+        <nav className="text-sm text-gray-600 mb-8">
+          <span className="hover:text-[#4A1D24] cursor-pointer" onClick={() => navigate('/')}>Home</span>
+          <span className="mx-2">/</span>
+          <span className="hover:text-[#4A1D24] cursor-pointer capitalize" onClick={() => navigate(`/${product.category}`)}>{product.category}</span>
+          <span className="mx-2">/</span>
+          <span className="text-[#4A1D24]">{product.name}</span>
+        </nav>
 
-        {/* Image */}
-        <div className="relative">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="rounded-3xl shadow-xl w-full"
-          />
-          <span className="absolute top-4 left-4 bg-[#4A1D24] text-white text-xs px-4 py-1 rounded-full">
-            ID: {product.id}
-          </span>
-        </div>
-
-        {/* Details */}
-        <div>
-          <h1 className="text-4xl font-serif text-[#4A1D24] mb-4">
-            {product.name}
-          </h1>
-
-          <p className="text-[#7A5A4F] mb-6 leading-relaxed">
-            {product.description}
-          </p>
-
-          <p className="text-3xl text-[#C9A24D] font-semibold mb-8">
-            ₹{product.price}
-          </p>
-
-          {/* Quantity */}
-          <div className="flex items-center gap-4 mb-10">
-            <span className="text-sm text-[#4A1D24]">Quantity</span>
-            <input
-              type="number"
-              min="1"
-              value={qty}
-              onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
-              className="w-20 border border-[#E7D6B5] rounded-lg px-3 py-2 focus:outline-none"
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
+          <div>
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full rounded-lg shadow-lg"
             />
           </div>
 
-          {/* Buttons */}
-          <div className="flex flex-wrap gap-6">
-            <button
-              onClick={handleBuyNow}
-              className="bg-[#25D366] text-white px-10 py-3 rounded-full
-                         hover:opacity-90 transition font-medium"
-            >
-              Buy Now on WhatsApp
-            </button>
+          <div className="space-y-4 sm:space-y-6">
+            <div>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif text-[#4A1D24] mb-3 sm:mb-4">{product.name}</h1>
+              <div className="flex items-center gap-2 mb-3 sm:mb-4">
+                <div className="flex text-yellow-400 text-sm sm:text-base">
+                  {'★'.repeat(4)}{'☆'.repeat(1)}
+                </div>
+                <span className="text-xs sm:text-sm text-gray-600">(3 reviews)</span>
+              </div>
+              <p className="text-2xl sm:text-3xl font-bold text-[#C9A24D] mb-4 sm:mb-6">₹{product.price.toLocaleString()}</p>
+            </div>
 
-            <button
-              onClick={handleAddToCart}
-              className="border border-[#C9A24D] px-10 py-3 rounded-full
-                         hover:bg-[#C9A24D] hover:text-white transition"
-            >
-              Add to Cart
-            </button>
+            {/* Quantity Selector */}
+            <div>
+              <h3 className="text-sm font-medium text-[#4A1D24] mb-2 sm:mb-3">Quantity</h3>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+                <div className="flex items-center border border-gray-300 rounded-lg w-fit">
+                  <button
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="px-3 py-2 hover:bg-gray-50"
+                  >
+                    -
+                  </button>
+                  <span className="px-4 py-2 border-x border-gray-300">{quantity}</span>
+                  <button
+                    onClick={() => setQuantity(quantity + 1)}
+                    className="px-3 py-2 hover:bg-gray-50"
+                  >
+                    +
+                  </button>
+                </div>
+                <span className="text-sm text-gray-600">
+                  Total: ₹{(product.price * quantity).toLocaleString()}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="space-y-3 sm:space-y-4">
+              <button
+                onClick={handleAddToCart}
+                className="w-full bg-[#C9A24D] text-white py-3 sm:py-4 rounded-lg font-medium hover:bg-[#B89542] transition text-sm sm:text-base"
+              >
+                Add to Cart
+              </button>
+              <button
+                onClick={handleBuyNow}
+                className="w-full bg-[#25D366] text-white py-3 sm:py-4 rounded-lg font-medium hover:bg-[#22C55E] transition text-sm sm:text-base"
+              >
+                Buy Now
+              </button>
+            </div>
+
+            {/* Product Highlights */}
+            <div className="bg-white p-4 sm:p-6 rounded-lg shadow-sm">
+              <h3 className="font-medium text-[#4A1D24] mb-3 sm:mb-4">Product Highlights</h3>
+              <ul className="space-y-2 text-xs sm:text-sm text-gray-600">
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-[#C9A24D] rounded-full"></span>
+                  Handcrafted with traditional techniques
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-[#C9A24D] rounded-full"></span>
+                  Premium quality materials
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-[#C9A24D] rounded-full"></span>
+                  Free shipping on orders above ₹5000
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="w-2 h-2 bg-[#C9A24D] rounded-full"></span>
+                  30-day return policy
+                </li>
+              </ul>
+            </div>
           </div>
-
-          {/* Total */}
-          <p className="mt-8 text-sm text-[#7A5A4F]">
-            Total Amount: <strong>₹{totalPrice}</strong>
-          </p>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

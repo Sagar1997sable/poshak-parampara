@@ -23,28 +23,28 @@ const categories = [
 
 export default function Categories() {
   return (
-    <section className="bg-[#FBF7F2] py-28">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="bg-[#FBF7F2] py-16 sm:py-20 lg:py-28">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         {/* Heading */}
-        <div className="text-center mb-20">
-          <h2 className="text-4xl md:text-5xl font-serif text-[#4A1D24]">
+        <div className="text-center mb-12 sm:mb-16 lg:mb-20">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif text-[#4A1D24]">
             Our Royal Collections
           </h2>
-          <p className="mt-4 text-[#7A5A4F] max-w-xl mx-auto">
+          <p className="mt-3 sm:mt-4 text-[#7A5A4F] max-w-xl mx-auto text-sm sm:text-base px-4">
             Explore authentic Rajputi craftsmanship, designed for timeless
             elegance and royal grace.
           </p>
         </div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 lg:gap-12">
           {categories.map((cat, i) => (
             <motion.div
               key={i}
               whileHover={{ y: -12 }}
               transition={{ duration: 0.4 }}
-              className="group relative rounded-3xl overflow-hidden 
+              className="group relative rounded-2xl sm:rounded-3xl overflow-hidden 
                          bg-white shadow-xl border border-[#E7D6B5]"
             >
               {/* Image */}

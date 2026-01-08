@@ -11,49 +11,70 @@ import Bangles from "./components/pages/Bangles";
 import Poshak from "./components/pages/Poshak";
 import Contact from "./components/pages/Contact";
 import Cart from "./components/pages/Cart";
+import Checkout from "./components/pages/Checkout";
 import ProductDetails from "./components/pages/ProductDetails";
 import CustomerDashboard from "./components/pages/CustomerDashboard";
 import AdminDashboard from "./components/pages/AdminDashboard";
+import Search from "./components/pages/Search";
+import Login from "./components/pages/Login";
+import Register from "./components/pages/Register";
 
 /* ===== Contexts ===== */
 import { CartProvider } from "./context/CartContext";
 import { OrderProvider } from "./context/OrderContext";
+import { UserProvider } from "./context/UserContext";
+import { AuthProvider } from "./context/AuthContext";
 
 /* ===== Common ===== */
 import WhatsAppButton from "./components/common/WhatsAppButton";
+import RegisterModal from "./components/ui/RegisterModal";
 
 export default function App() {
   return (
-    <OrderProvider>
-      <CartProvider>
-        <Navbar />
+    <UserProvider>
+      <AuthProvider>
+        <OrderProvider>
+          <CartProvider>
+            <Navbar />
 
-        <Routes>
-          {/* Home */}
-          <Route path="/" element={<Home />} />
+            <Routes>
+              {/* Home */}
+              <Route path="/" element={<Home />} />
 
-          {/* Category Pages */}
-          <Route path="/jewelry" element={<Jewelry />} />
-          <Route path="/bangles" element={<Bangles />} />
-          <Route path="/poshak" element={<Poshak />} />
+              {/* Category Pages */}
+              <Route path="/jewelry" element={<Jewelry />} />
+              <Route path="/bangles" element={<Bangles />} />
+              <Route path="/poshak" element={<Poshak />} />
 
-          {/* Product Details */}
-          <Route path="/product/:id" element={<ProductDetails />} />
+              {/* Search */}
+              <Route path="/search" element={<Search />} />
 
-          {/* Cart & Contact */}
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/contact" element={<Contact />} />
+              {/* Product Details */}
+              <Route path="/product/:id" element={<ProductDetails />} />
 
-          {/* Dashboards */}
-          <Route path="/dashboard" element={<CustomerDashboard />} />
-          <Route path="/admin" element={<AdminDashboard />} />
-        </Routes>
+              {/* Cart & Contact */}
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/contact" element={<Contact />} />
 
-        {/* Floating WhatsApp */}
-        <WhatsAppButton />
+              {/* Authentication */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
 
-        <Footer />
-      </CartProvider>
-    </OrderProvider>
+              {/* Dashboards */}
+              <Route path="/dashboard" element={<CustomerDashboard />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+            </Routes>
+
+            {/* Floating WhatsApp */}
+            <WhatsAppButton />
+
+            <RegisterModal />
+
+            <Footer />
+          </CartProvider>
+        </OrderProvider>
+      </AuthProvider>
+    </UserProvider>
   );
 }

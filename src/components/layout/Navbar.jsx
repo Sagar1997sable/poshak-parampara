@@ -1,10 +1,21 @@
 import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import { useCart } from "../../context/CartContext";
+import { useUser } from "../../context/UserContext";
 import logo from "../../assets/logo.png";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { cart } = useCart();
+  const { user, logout } = useUser();
+
+  // Debug: log cart changes
+  console.log('Cart in Navbar:', cart);
+  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  console.log('Cart count:', cartCount);
 
   const links = [
     { name: "Home", path: "/" },
@@ -13,6 +24,12 @@ export default function Navbar() {
     { name: "Poshak", path: "/poshak" },
     { name: "Contact", path: "/contact" },
   ];
+
+  const handleLogout = () => {
+    logout();
+    setUserMenuOpen(false);
+    navigate("/");
+  };
 
   return (
     <>
@@ -62,10 +79,70 @@ export default function Navbar() {
             {/* Cart */}
             <NavLink
               to="/cart"
-              className="text-xl text-[#FBF7F2] hover:text-[#C9A24D] transition"
+              className="text-xl text-[#FBF7F2] hover:text-[#C9A24D] transition relative"
             >
               🛒
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-[#C9A24D] text-white text-xs rounded-full h-5 w-5 flex items-center justify-center min-w-[20px]">
+                  {cartCount}
+                </span>
+              )}
             </NavLink>
+
+            {/* User Menu */}
+            {user ? (
+              <div className="relative">
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 text-[#FBF7F2] hover:text-[#C9A24D] transition"
+                >
+                  <span className="text-sm">{user.name}</span>
+                  <span className="text-xs">▼</span>
+                </button>
+
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50">
+                    <Link
+                      to="/dashboard"
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                      onClick={() => setUserMenuOpen(false)}
+                    >
+                      My Dashboard
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        to="/admin"
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        Admin Panel
+                      </Link>
+                    )}
+                    <button
+                      onClick={handleLogout}
+                      className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-4">
+                <Link
+                  to="/login"
+                  className="text-[#FBF7F2] hover:text-[#C9A24D] transition text-sm font-medium"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="bg-[#C9A24D] text-white px-4 py-2 rounded-md hover:bg-[#B89542] transition text-sm font-medium"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </nav>
 
           {/* Mobile Menu Button */}
@@ -139,6 +216,57 @@ export default function Navbar() {
               >
                 🛒 View Cart
               </NavLink>
+
+              {/* Mobile Auth Links */}
+              <div className="pt-6 border-t border-[#C9A24D]/40 space-y-4">
+                {user ? (
+                  <>
+                    <div className="text-[#C9A24D] font-medium">Welcome, {user.name}</div>
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setOpen(false)}
+                      className="block text-[#FBF7F2] hover:text-[#C9A24D] transition"
+                    >
+                      My Dashboard
+                    </Link>
+                    {user.role === 'admin' && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setOpen(false)}
+                        className="block text-[#FBF7F2] hover:text-[#C9A24D] transition"
+                      >
+                        Admin Panel
+                      </Link>
+                    )}
+                    <button
+                      onClick={() => {
+                        handleLogout();
+                        setOpen(false);
+                      }}
+                      className="block text-[#FBF7F2] hover:text-[#C9A24D] transition text-left"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setOpen(false)}
+                      className="block text-[#FBF7F2] hover:text-[#C9A24D] transition"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setOpen(false)}
+                      className="block bg-[#C9A24D] text-white px-4 py-2 rounded-md hover:bg-[#B89542] transition text-center"
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </div>
             </nav>
           </motion.div>
         )}

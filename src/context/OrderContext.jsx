@@ -20,8 +20,14 @@ export function OrderProvider({ children }) {
     setOrders(prev => [...prev, order]);
   };
 
+  const updateOrderStatus = (orderId, newStatus) => {
+    setOrders(prev => prev.map(order =>
+      order.id === orderId ? { ...order, status: newStatus } : order
+    ));
+  };
+
   return (
-    <OrderContext.Provider value={{ orders, placeOrder }}>
+    <OrderContext.Provider value={{ orders, placeOrder, updateOrderStatus }}>
       {children}
     </OrderContext.Provider>
   );
